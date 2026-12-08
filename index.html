@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>reservamaquinaaqui - Escola Maria Olímpia</title>
   <link rel="stylesheet" href="css/style.css">
   <!-- Firebase SDKs -->
@@ -95,7 +95,7 @@
           <input id="loginUser" class="inp" placeholder="Ex: seu.usuario" autocapitalize="none" autocorrect="off" spellcheck="false" required>
         </label>
         <label class="lbl" style="margin-top:12px;">Senha (4 números)
-          <input id="loginPass" type="password" maxlength="4" pattern="\d{4}" inputmode="numeric" class="inp" placeholder="••••" required>
+          <input id="loginPass" type="password" maxlength="4" pattern="\d{4}" inputmode="numeric" class="inp" placeholder="••••" required autocomplete="one-time-code">
         </label>
         <button type="submit" class="btn-primary" style="margin-top:20px; width:100%;">Entrar</button>
       </form>
@@ -132,7 +132,7 @@
           <input id="paLogin" class="inp" maxlength="30" placeholder="Ex: maria.oliveira" autocapitalize="none" autocorrect="off" spellcheck="false" required>
         </label>
         <label class="lbl" style="margin-top:10px;">Senha (Exatamente 4 números)
-          <input id="paPass" type="password" maxlength="4" pattern="\d{4}" inputmode="numeric" class="inp" placeholder="Ex: 1234" required>
+          <input id="paPass" type="password" maxlength="4" pattern="\d{4}" inputmode="numeric" class="inp" placeholder="Ex: 1234" required autocomplete="new-password">
         </label>
         <label class="lbl" style="margin-top:10px;">Turno de Atuação
           <select id="paTurno" class="inp">
@@ -187,10 +187,23 @@
     const ctx = canvas.getContext('2d');
 
     function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      // Use visualViewport for better handling of on-screen keyboard on mobile
+      const viewport = window.visualViewport || window;
+      canvas.width = viewport.width * devicePixelRatio;
+      canvas.height = viewport.height * devicePixelRatio;
+      canvas.style.width = viewport.width + 'px';
+      canvas.style.height = viewport.height + 'px';
+      // Reset transform before scaling to avoid accumulation
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(devicePixelRatio, devicePixelRatio);
     }
+
+    // Handle both resize and visualViewport changes (keyboard, orientation)
     window.addEventListener('resize', resizeCanvas);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', resizeCanvas);
+      window.visualViewport.addEventListener('scroll', resizeCanvas);
+    }
     resizeCanvas();
 
     let mouse = { x: null, y: null, radius: 120 };
@@ -207,12 +220,16 @@
         mouse.x = e.touches[0].clientX;
         mouse.y = e.touches[0].clientY;
       }
+    }, { passive: true });
+    window.addEventListener('touchend', () => {
+      mouse.x = null;
+      mouse.y = null;
     });
 
     class Particle {
       constructor() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
+        this.x = Math.random() * canvas.width / devicePixelRatio;
+        this.y = Math.random() * canvas.height / devicePixelRatio;
         this.vx = (Math.random() - 0.5) * 1.2;
         this.vy = (Math.random() - 0.5) * 1.2;
         this.radius = Math.random() * 2 + 1;
@@ -221,8 +238,10 @@
         this.x += this.vx;
         this.y += this.vy;
 
-        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+        const w = canvas.width / devicePixelRatio;
+        const h = canvas.height / devicePixelRatio;
+        if (this.x < 0 || this.x > w) this.vx *= -1;
+        if (this.y < 0 || this.y > h) this.vy *= -1;
 
         if (mouse.x !== null && mouse.y !== null) {
           let dx = mouse.x - this.x;
@@ -243,7 +262,9 @@
       }
     }
 
-    const particleCount = Math.min(window.innerWidth > 768 ? 70 : 35, 100);
+    // Reduce particles on mobile for performance
+    const isMobile = window.innerWidth <= 768;
+    const particleCount = isMobile ? 20 : Math.min(window.innerWidth > 768 ? 70 : 35, 100);
     const particles = [];
     for (let i = 0; i < particleCount; i++) {
       particles.push(new Particle());
