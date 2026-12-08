@@ -54,7 +54,9 @@ if (!window.nowFormatted) {
 }
 
 export function solicitacoes() {
-  if (window.mostrarLoader) window.mostrarLoader("A carregar solicitações...");
+  const mainEl = document.getElementById("main");
+  if (mainEl) mainEl.innerHTML = window.renderSkeletonCards(5);
+  if (window.mostrarLoader) window.mostrarLoader();
 
   try {
     const listaProfessores = (window.db?.users || []).filter(u => u.role === "professor" || u.role === "admin");
@@ -460,11 +462,11 @@ window.modalReserva = function(defaultDate = "", turnoForcado = null) {
         <label class="lbl"><b>Selecione as Aulas (${turnoLabel}):</b></label>
         <div id="lessonsCheckboxes" class="filter-grid" style="grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin-top:6px;">
           ${tabelasHorarios.map((a, i) => `
-            <label style="display:flex; align-items:center; gap:8px; background:var(--bg-app); padding:8px; border-radius:8px; border:1px solid var(--border); cursor:pointer;">
-              <input type="checkbox" name="solLesson" value="${i}"> 
+            <label style="display:flex; align-items:center; gap:10px; background:var(--bg-app); padding:12px; border-radius:10px; border:1px solid var(--border); cursor:pointer; min-height:44px;">
+              <input type="checkbox" name="solLesson" value="${i}" style="width:20px; height:20px; accent-color:var(--primary);">
               <div>
-                <b style="font-size:12px; display:block;">${a.label}</b>
-                <span style="font-size:10px; color:var(--text-muted);">${a.start}–${a.end}</span>
+                <b style="font-size:13px; display:block;">${a.label}</b>
+                <span style="font-size:11px; color:var(--text-muted);">${a.start}–${a.end}</span>
               </div>
             </label>
           `).join("")}
@@ -597,13 +599,13 @@ window.modalAtribuirPorAula = function(batchId) {
     </div>
 
     <label class="lbl"><b>ESCOLHA A AULA:</b></label>
-    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
       ${aulasSelecionadas.map(idx => {
         const slot = tabelaUsada[Number(idx)];
         const nomeAula = slot ? slot.label : `Aula ${Number(idx)+1}`;
         const isActive = Number(idx) === aulaAtivaIdx;
         return `
-          <button type="button" class="btn-secondary btn-sm btn-aula-tab ${isActive ? 'active' : ''}" data-aula="${idx}" style="${isActive ? 'background:var(--primary); color:#fff; border-color:var(--primary);' : ''}">
+          <button type="button" class="btn-secondary btn-sm btn-aula-tab ${isActive ? 'active' : ''}" data-aula="${idx}" style="${isActive ? 'background:var(--primary); color:#fff; border-color:var(--primary);' : ''} min-height:40px; padding:8px 14px;">
             ${nomeAula}
           </button>
         `;
@@ -611,20 +613,20 @@ window.modalAtribuirPorAula = function(batchId) {
     </div>
 
     <label class="lbl"><b>PREFIXO:</b></label>
-    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
       ${MODELOS_EQUIPAMENTO.map(cat => `
-        <button type="button" class="btn-secondary btn-sm btn-cat-filter ${cat.id === prefixoAtual ? 'active' : ''}" data-cat="${cat.id}" style="${cat.id === prefixoAtual ? 'background:var(--primary); color:#fff; border-color:var(--primary);' : ''}">${cat.label}</button>
+        <button type="button" class="btn-secondary btn-sm btn-cat-filter ${cat.id === prefixoAtual ? 'active' : ''}" data-cat="${cat.id}" style="${cat.id === prefixoAtual ? 'background:var(--primary); color:#fff; border-color:var(--primary);' : ''} min-height:40px; padding:8px 14px;">${cat.label}</button>
       `).join("")}
     </div>
 
     <label class="lbl"><b>DIGITE OS NÚMEROS (SEPARADOS POR VÍRGULA):</b></label>
-    <input id="inpAtribComandoAula" class="inp" placeholder="Ex: 1, 2, 3..." autofocus style="padding:10px;">
+    <input id="inpAtribComandoAula" class="inp" placeholder="Ex: 1, 2, 3..." autofocus inputmode="numeric" pattern="[0-9,\s]*" style="padding:14px; font-size:16px;">
 
     <div style="background:var(--bg-app); border:1px solid var(--border); padding:12px; border-radius:8px; margin:12px 0; min-height:50px;">
       <div id="containerTagsAulaAtrib"></div>
     </div>
 
-    <button type="button" id="btnSaveAssignAula" class="btn-primary" style="width:100%; padding:12px;">✅ Salvar Atribuições</button>
+    <button type="button" id="btnSaveAssignAula" class="btn-primary" style="width:100%; padding:16px; font-size:16px; min-height:52px;">✅ Salvar Atribuições</button>
   `);
 
   const inputEl = m.querySelector("#inpAtribComandoAula");

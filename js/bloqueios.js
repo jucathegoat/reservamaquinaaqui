@@ -2,7 +2,9 @@ import { firestore, user } from './auth.js';
 import { TABELAS_HORARIOS_MANHA, TABELAS_HORARIOS_TARDE } from './config.js';
 
 export function bloqueios() {
-  if (window.mostrarLoader) window.mostrarLoader("A carregar bloqueios...");
+  const mainEl = document.getElementById("main");
+  if (mainEl) mainEl.innerHTML = window.renderSkeletonTable(4, 4);
+  if (window.mostrarLoader) window.mostrarLoader();
 
   try {
     const listaBloqueios = window.db?.bloqueios || [];

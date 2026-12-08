@@ -2,6 +2,10 @@ import { firestore, user } from './auth.js';
 import { MODELOS_EQUIPAMENTO } from './config.js';
 
 export function avarias() {
+  const mainEl = document.getElementById("main");
+  if (mainEl) mainEl.innerHTML = window.renderSkeletonTable(4, 6);
+  if (window.mostrarLoader) window.mostrarLoader();
+
   document.getElementById("main").innerHTML = `
     <div class="head">
       <div><h2>Central de Avarias</h2><div class="muted">Relatórios de manutenção com fotos</div></div>

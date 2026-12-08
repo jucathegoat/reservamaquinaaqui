@@ -1,6 +1,10 @@
 import { firestore } from './auth.js';
 
 export function usuarios() {
+  const mainEl = document.getElementById("main");
+  if (mainEl) mainEl.innerHTML = window.renderSkeletonTable(5, 5);
+  if (window.mostrarLoader) window.mostrarLoader();
+
   const listaUsers = window.db?.users || [];
   const esc = window.esc || (s => String(s ?? ""));
 

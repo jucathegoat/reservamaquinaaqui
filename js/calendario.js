@@ -6,11 +6,13 @@ let calMonth = new Date().getMonth();
 let turnoVisualizacaoAtivo = null; // Usado para quem tem perfil 'ambos' ou 'admin'
 
 export function calendario() {
-  if (window.mostrarLoader) window.mostrarLoader("A carregar calendário...");
+  const mainEl = document.getElementById("main");
+  if (mainEl) mainEl.innerHTML = `<div class="card skeleton" style="padding: 16px; min-height: 200px;"><div class="skeleton skeleton-title" style="width: 30%;"></div><div class="skeleton skeleton-text" style="width: 100%; margin-top: 16px;"></div></div>`;
+  if (window.mostrarLoader) window.mostrarLoader();
 
   const turnoUser = user.turno || "manhã";
   const isAdminOrAmbos = user.role === "admin" || turnoUser === "ambos";
-  
+
   if (!turnoVisualizacaoAtivo) {
     turnoVisualizacaoAtivo = isAdminOrAmbos ? "manhã" : turnoUser;
   }

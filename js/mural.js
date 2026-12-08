@@ -4,6 +4,9 @@ export function muralProati() {
   const container = document.getElementById("main");
   if (!container) return;
 
+  container.innerHTML = window.renderSkeletonList(4);
+  if (window.mostrarLoader) window.mostrarLoader();
+
   const avisos = window.db?.mural || [];
 
   container.innerHTML = `

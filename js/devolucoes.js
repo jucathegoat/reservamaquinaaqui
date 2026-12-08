@@ -1,6 +1,10 @@
 import { user } from './auth.js';
 
 export function devolucoes() {
+  const mainEl = document.getElementById("main");
+  if (mainEl) mainEl.innerHTML = window.renderSkeletonList(5);
+  if (window.mostrarLoader) window.mostrarLoader();
+
   const emprestimos = window.db?.emprestimos || [];
   const devolucoesReg = window.db?.devolucoes || [];
 
