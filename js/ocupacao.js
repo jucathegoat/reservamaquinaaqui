@@ -1,13 +1,18 @@
 import { TABELAS_HORARIOS } from './config.js';
 
 export function ocupacao() {
+  const mainEl = document.getElementById("main");
+  if (mainEl) mainEl.innerHTML = window.renderSkeletonCards(4);
+  if (window.mostrarLoader) window.mostrarLoader();
+
   const hoje = new Date().toISOString().split("T")[0];
   const dataFormatada = hoje.split('-').reverse().join('/');
   const emprestimosHoje = (window.db.emprestimos || []).filter(r => r.date === hoje && r.status !== "cancelado");
-  
-  const TOTAL_NOTEBOOKS = 153;
-  const TOTAL_TABLETS = 23;
-  const TOTAL_GERAL = 176;
+
+  // Totais baseados no levantamento escolar atualizado
+  const TOTAL_NOTEBOOKS = 138; // M(69) + SA(44) + PV(14) + PN(11)
+  const TOTAL_TABLETS = 32;
+  const TOTAL_GERAL = 170;
 
   const tabelaAulas = TABELAS_HORARIOS["6_7"] || [];
   const usoPorAula = tabelaAulas.map((aula, idx) => {

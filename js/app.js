@@ -432,8 +432,8 @@ function dashboard() {
   const noteHoje = new Set(resHoje.filter(r => r.type === "notebook").map(r => r.equipment)).size;
   const tabHoje = new Set(resHoje.filter(r => r.type === "tablet").map(r => r.equipment)).size;
 
-  const pctNote = Math.min(100, Math.round((noteHoje / 153) * 100));
-  const pctTab = Math.min(100, Math.round((tabHoje / 23) * 100));
+  const pctNote = Math.min(100, Math.round((noteHoje / 138) * 100));
+  const pctTab = Math.min(100, Math.round((tabHoje / 32) * 100));
 
   const renderPieSVG = (pct) => `
     <svg width="48" height="48" viewBox="0 0 32 32" style="transform: rotate(-90deg);">
@@ -445,7 +445,7 @@ function dashboard() {
     <div class="head">
       <div>
         <h2>reservamaquinaaqui</h2>
-        <div class="muted">Escola Maria Olímpia · Total: 176 equipamentos (153 Notebooks, 23 Tablets)</div>
+        <div class="muted">Escola Maria Olímpia · Total: 170 equipamentos (138 Notebooks, 32 Tablets)</div>
       </div>
       <div class="action-bar">
         <button class="btn-primary" onclick="modalReserva()">+ Criar Solicitação</button>
@@ -457,7 +457,7 @@ function dashboard() {
       <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="muted">Notebooks Hoje</div>
-          <b style="font-size:20px;">${noteHoje} / 153</b>
+          <b style="font-size:20px;">${noteHoje} / 138</b>
           <div style="font-size:11px; color:var(--text-muted);">${pctNote}% ocupado</div>
         </div>
         ${renderPieSVG(pctNote)}
@@ -466,7 +466,7 @@ function dashboard() {
       <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div class="muted">Tablets Hoje</div>
-          <b style="font-size:20px;">${tabHoje} / 23</b>
+          <b style="font-size:20px;">${tabHoje} / 32</b>
           <div style="font-size:11px; color:var(--text-muted);">${pctTab}% ocupado</div>
         </div>
         ${renderPieSVG(pctTab)}
@@ -550,9 +550,10 @@ function ocupacao() {
   const hoje = new Date().toISOString().split("T")[0];
   const emprestimosHoje = db.emprestimos.filter(r => r.date === hoje && r.status !== "cancelado");
   
-  const TOTAL_NOTEBOOKS = 153;
-  const TOTAL_TABLETS = 23;
-  const TOTAL_GERAL = 176;
+  // Totais baseados no levantamento escolar atualizado
+  const TOTAL_NOTEBOOKS = 138; // M(69) + SA(44) + PV(14) + PN(11)
+  const TOTAL_TABLETS = 32;
+  const TOTAL_GERAL = 170;
 
   const tabelaAulas = TABELAS_HORARIOS["6_7"];
   const usoPorAula = tabelaAulas.map((aula, idx) => {
