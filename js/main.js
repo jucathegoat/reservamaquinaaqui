@@ -24,17 +24,33 @@ window.db = {
 
 window.currentPage = "dashboard";
 
-const menusAdminProf = [
-  ["dashboard", "Dashboard"],
-  ["calendario", "Calendário"],
-  ["solicitacoes", "Solicitações & Reservas"],
-  ["devolucoes", "Histórico Devoluções"],
-  ["avarias", "Avarias"],
-  ["mural", "📢 Mural"],
-  ["bloqueios", "Bloqueios"],
-  ["usuarios", "Usuários"],
-  ["tutorial", "💡 Tutorial"]
+// Navigation config with icons and labels
+const NAV_ITEMS = [
+  { id: "dashboard", icon: "📊", label: "Dashboard", short: "Início" },
+  { id: "calendario", icon: "📅", label: "Calendário", short: "Calend." },
+  { id: "solicitacoes", icon: "📋", label: "Solicitações", short: "Reservas" },
+  { id: "devolucoes", icon: "↩️", label: "Devoluções", short: "Devol." },
+  { id: "avarias", icon: "🔧", label: "Avarias", short: "Avarias" },
+  { id: "mural", icon: "📢", label: "Mural", short: "Mural" },
+  { id: "bloqueios", icon: "🔒", label: "Bloqueios", short: "Bloq." },
+  { id: "usuarios", icon: "👥", label: "Usuários", short: "Users" },
+  { id: "tutorial", icon: "💡", label: "Tutorial", short: "Ajuda" }
 ];
+
+const NAV_ITEMS_PROF = NAV_ITEMS.filter(x => !["bloqueios", "usuarios"].includes(x.id));
+
+window.updateNavIndicator = function() {
+  const navBar = document.querySelector('.nav-bar');
+  const indicator = document.querySelector('.nav-indicator');
+  const activeBtn = navBar?.querySelector('[data-active="true"]');
+
+  if (indicator && activeBtn) {
+    const rect = activeBtn.getBoundingClientRect();
+    const containerRect = navBar.getBoundingClientRect();
+    indicator.style.left = (rect.left - containerRect.left) + 'px';
+    indicator.style.width = rect.width + 'px';
+  }
+};
 
 window.nav = function(page) {
   window.currentPage = page;
@@ -47,11 +63,47 @@ window.nav = function(page) {
   }
 
   const navEl = document.getElementById("nav");
+  const items = userRole === "admin" ? NAV_ITEMS : NAV_ITEMS_PROF;
+
   if (navEl) {
-    navEl.innerHTML = menusAdminProf
-      .filter(x => userRole === "admin" || !["bloqueios", "usuarios"].includes(x[0]))
-      .map(x => `<button class="${x[0] === page ? "active" : ""}" onclick="window.nav('${x[0]}')">${x[1]}</button>`)
-      .join("");
+    navEl.innerHTML = `
+      <div class="nav-indicator" style="left: 0; width: 0;"></div>
+      ${items.map(item => `
+        <button class="nav-btn ${item.id === page ? 'active' : ''}"
+                data-page="${item.id}"
+                data-active="${item.id === page ? 'true' : 'false'}"
+                onclick="window.nav('${item.id}')"
+                style="touch-action: manipulation;">
+          <span class="nav-btn-icon" aria-hidden="true">${item.icon}</span>
+          <span class="nav-btn-label">${item.short}</span>
+        </button>
+      `).join("")}
+    `;
+
+    // Position indicator after render
+    requestAnimationFrame(() => window.updateNavIndicator());
+    // Backup position after layout settles
+    setTimeout(() => window.updateNavIndicator?.(), 50);
+    setTimeout(() => window.updateNavIndicator?.(), 200);
+  }
+
+  // Call page renderers
+  if (page === "dashboard") dashboard();
+  else if (page === "ocupacao") ocupacao();
+  else if (page === "calendario") calendario();
+  else if (page === "solicitacoes") solicitacoes();
+  else if (page === "devolucoes") devolucoes();
+  else if (page === "avarias") avarias();
+  else if (page === "mural") muralProati();
+  else if (page === "bloqueios") bloqueios();
+  else if (page === "usuarios") usuarios();
+  else if (page === "tutorial") {
+    document.getElementById("main").innerHTML = `
+      <div class="card">
+        <h2>💡 Tutorial do Sistema</h2>
+        <p class="muted">Guia de utilização rápida para professores e administradores da PEI Maria Olímpia.</p>
+      </div>
+    `;
   }
 
   if (page === "dashboard") dashboard();
@@ -76,7 +128,11 @@ window.nav = function(page) {
 // Ecrã Exclusivo e Rápido para a Inspetora (Consulta de Agendamentos e Entrega)
 function renderizarPainelInspetora() {
   const navEl = document.getElementById("nav");
-  if (navEl) navEl.innerHTML = ""; 
+  if (navEl) navEl.innerHTML = "";
+
+  const mainEl = document.getElementById("main");
+  if (mainEl) mainEl.innerHTML = window.renderSkeletonTable(4, 6);
+  if (window.mostrarLoader) window.mostrarLoader();
 
   const hoje = new Date().toISOString().split("T")[0];
   const emprestimosHoje = (window.db?.emprestimos || []).filter(x => x && x.date === hoje);
@@ -206,6 +262,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   verificarSessaoSalva((u) => {
     iniciarSessao(u, window.nav);
+  });
+
+  // Update nav indicator on resize
+  let resizeTimeout;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => window.updateNavIndicator?.(), 100);
   });
 });
 
