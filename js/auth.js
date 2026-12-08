@@ -131,7 +131,7 @@ export function modalEditarMeuPerfil() {
             <input id="mpNome" class="inp" maxlength="80" value="${escapeHtml(user.name)}" required style="margin-top:4px;">
           </label>
           <label class="lbl" style="margin-top:10px;">Novo PIN (4 números) — deixe vazio para manter
-            <input id="mpPass" type="password" maxlength="4" pattern="\\d{4}" inputmode="numeric" class="inp" style="margin-top:4px;">
+            <input id="mpPass" type="password" maxlength="4" pattern="\\d{4}" inputmode="numeric" class="inp" style="margin-top:4px;" autocomplete="new-password">
           </label>
           <div style="margin-top:18px;">
             <button type="submit" class="btn-primary" style="width:100%;">Salvar Alterações</button>
@@ -387,20 +387,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// --- CARREGADOR GLOBAL PARA TODAS AS TELAS (Instância Única) ---
+// --- CARREGADOR GLOBAL DISCRETO (Barra superior estilo Linear/YouTube) ---
 if (!document.getElementById('global-loader')) {
   const loaderDiv = document.createElement('div');
   loaderDiv.id = 'global-loader';
-  loaderDiv.innerHTML = `
-    <div class="spinner-ring"></div>
-    <span id="loader-text">A carregar...</span>
-  `;
   document.body.appendChild(loaderDiv);
 }
 
-window.mostrarLoader = function(mensagem = "A carregar...") {
-  const textEl = document.getElementById('loader-text');
-  if (textEl) textEl.textContent = mensagem;
+window.mostrarLoader = function() {
   const loader = document.getElementById('global-loader');
   if (loader) loader.classList.add('active');
 };
@@ -408,4 +402,43 @@ window.mostrarLoader = function(mensagem = "A carregar...") {
 window.esconderLoader = function() {
   const loader = document.getElementById('global-loader');
   if (loader) loader.classList.remove('active');
+};
+
+/* Helpers de Skeleton Loading para conteúdo */
+window.renderSkeletonCards = function(count = 4) {
+  return Array.from({ length: count }, () => `
+    <div class="card skeleton" style="padding: 16px; min-height: 80px;">
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text" style="width: 40%;"></div>
+    </div>
+  `).join('');
+};
+
+window.renderSkeletonTable = function(rows = 5, cols = 6) {
+  const header = `<tr>${Array.from({length: cols}, () => '<th><div class="skeleton skeleton-text" style="height: 12px; width: 80%;"></div></th>').join('')}</tr>`;
+  const body = Array.from({length: rows}, () =>
+    `<tr>${Array.from({length: cols}, () => '<td><div class="skeleton skeleton-text" style="height: 14px; width: 70%;"></div></td>').join('')}</tr>`
+  ).join('');
+  return `
+    <div class="table-container">
+      <table>
+        <thead>${header}</thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+  `;
+};
+
+window.renderSkeletonList = function(count = 6) {
+  return Array.from({ length: count }, () => `
+    <div class="card skeleton" style="padding: 14px; display: flex; align-items: center; gap: 12px;">
+      <div class="skeleton skeleton-avatar"></div>
+      <div style="flex: 1;">
+        <div class="skeleton skeleton-title" style="width: 40%;"></div>
+        <div class="skeleton skeleton-text" style="width: 60%;"></div>
+      </div>
+      <div class="skeleton skeleton-btn"></div>
+    </div>
+  `).join('');
 };
